@@ -34,3 +34,7 @@ In the project folder:
 ## Running and testing from an IDE
 
 IntelliJ Ultimate should be automatically configured the first time you open the project (IntelliJ Ultimate is a free download through their students program)
+
+
+## Note
+This project is jointly completely by Yilun Luxue and Zhe Xie
