@@ -3,7 +3,7 @@ import InsightFacade from "../../src/controller/InsightFacade";
 
 import * as fs from "fs-extra";
 
-import {testFolder} from "@ubccpsc310/folder-test";
+import {testFolder} from "../folderTest";
 import {expect} from "chai";
 
 describe("InsightFacade", function () {
@@ -88,7 +88,6 @@ describe("InsightFacade", function () {
 			const loadDatasetPromises = [
 				insightFacade.addDataset("rooms", datasetContents.get("rooms") ?? "", InsightDatasetKind.Rooms),
 				insightFacade.addDataset("courses", datasetContents.get("courses") ?? "", InsightDatasetKind.Courses),
-
 			];
 
 			return Promise.all(loadDatasetPromises);
@@ -104,7 +103,7 @@ describe("InsightFacade", function () {
 		testFolder<any, any[], PQErrorKind>(
 			"Dynamic InsightFacade PerformQuery tests",
 			(input) => insightFacade.performQuery(input),
-			"./test/resources/queries/fff",
+			"./test/resources/queries",
 			{
 				errorValidator: (error): error is PQErrorKind =>
 					error === "ResultTooLargeError" || error === "InsightError",
@@ -115,7 +114,7 @@ describe("InsightFacade", function () {
 						expect(actual).to.be.instanceof(InsightError);
 					}
 				},
-			}
+			},
 		);
 	});
 });

@@ -1,13 +1,12 @@
 import InsightFacade from "../controller/InsightFacade";
 import {IInsightFacade, InsightError, NotFoundError} from "../controller/IInsightFacade";
 import express, {Application} from "express";
-import Log from "@ubccpsc310/folder-test/build/Log";
+import Log from "../Log";
 
 export class ServerHandler {
 	private static insightFacade: IInsightFacade;
 	constructor() {
 		ServerHandler.insightFacade = new InsightFacade();
-
 	}
 
 	public addDataset(req: express.Request, res: express.Response) {
@@ -15,18 +14,19 @@ export class ServerHandler {
 			console.log(`Server::echo(..) - params: ${JSON.stringify(req.params)}`);
 			let id = req.params.id;
 			let kind: any = req.params.kind;
-			ServerHandler.insightFacade.addDataset(id, req.body.toString("base64"), kind)
+			ServerHandler.insightFacade
+				.addDataset(id, req.body.toString("base64"), kind)
 				.then((response: any) => {
 					Log.info("Server::addDataset(..) - responding " + 200);
 					res.status(200).json({result: response});
 				})
 				.catch((err) => {
 					Log.error("Server::addDataset(..) - responding " + 400);
-					res.status(400).json({error:err.message});
+					res.status(400).json({error: err.message});
 				});
 		} catch (err: any) {
 			Log.error("Server::addDataset(..) - responding " + 400);
-			res.status(400).json({error:err.message});
+			res.status(400).json({error: err.message});
 		}
 	}
 
@@ -34,7 +34,8 @@ export class ServerHandler {
 		try {
 			console.log(`Server::echo(..) - params: ${JSON.stringify(req.params)}`);
 			let id = req.params.id;
-			ServerHandler.insightFacade.removeDataset(id)
+			ServerHandler.insightFacade
+				.removeDataset(id)
 				.then((response: any) => {
 					Log.info("Server::removeDataset(..) - responding " + 200);
 					res.status(200).json({result: response});
@@ -57,13 +58,16 @@ export class ServerHandler {
 	public performQuery(req: express.Request, res: express.Response) {
 		try {
 			let query: any = req.body;
-			ServerHandler.insightFacade.performQuery(query).then((ret) => {
-				Log.info("Server::performQuery(..) - responding " + 200);
-				res.status(200).json({result: ret});
-			}).catch((err: any) => {
-				Log.info("Server::performQuery(..) - responding " + 400);
-				res.status(400).json({error: err.message});
-			});
+			ServerHandler.insightFacade
+				.performQuery(query)
+				.then((ret) => {
+					Log.info("Server::performQuery(..) - responding " + 200);
+					res.status(200).json({result: ret});
+				})
+				.catch((err: any) => {
+					Log.info("Server::performQuery(..) - responding " + 400);
+					res.status(400).json({error: err.message});
+				});
 		} catch (err: any) {
 			Log.info("Server::performQuery(..) - responding " + 400);
 			res.status(400).json({error: err.message});
@@ -82,4 +86,3 @@ export class ServerHandler {
 		}
 	}
 }
-

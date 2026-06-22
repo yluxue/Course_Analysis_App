@@ -1,13 +1,14 @@
 import JSZip from "jszip";
 import {InsightDatasetKind, InsightError} from "./IInsightFacade";
-import Log from "@ubccpsc310/folder-test/build/Log";
+import Log from "../Log";
 
 export class AddRoomHelper {
 	private rawBuildingInfoArray: any[] = [];
 	private buildingInfoArray: any[] = [];
 	private tempArr: any[] = [];
 	private roomData: any[] = [];
-	constructor() {// stub
+	constructor() {
+		// stub
 	}
 
 	public addRoom(id: string, content: string, idList: string[], dataset: Map<string, any>): Promise<string[]> {
@@ -15,13 +16,17 @@ export class AddRoomHelper {
 		let roomZip = JSZip();
 		const parse5 = require("parse5");
 		roomPromise = new Promise((resolve, reject) => {
-			roomZip.loadAsync(content, {base64: true})
+			roomZip
+				.loadAsync(content, {base64: true})
 				.then((zip: any) => {
 					try {
-						return zip.file("rooms/index.htm").async("text").then((htm: any) => {
-							let htmFile = parse5.parse(htm);
-							return htmFile;
-						});
+						return zip
+							.file("rooms/index.htm")
+							.async("text")
+							.then((htm: any) => {
+								let htmFile = parse5.parse(htm);
+								return htmFile;
+							});
 					} catch (e) {
 						reject(new InsightError("No rooms folder found!"));
 					}
@@ -30,17 +35,20 @@ export class AddRoomHelper {
 					return this.getBuildingArr(parsed);
 				})
 				.then(() => {
-					roomZip.loadAsync(content, {base64: true}).then((zip: any) => {
-						return this.getBuildingJSON(zip);
-					})
+					roomZip
+						.loadAsync(content, {base64: true})
+						.then((zip: any) => {
+							return this.getBuildingJSON(zip);
+						})
 						.then((jsons: any[]) => {
 							return this.addRoomData(jsons, id, idList, dataset);
 						})
 						.then(() => {
 							resolve(idList);
 						});
-				}).catch((e) => {
-					reject(new InsightError(("FK U")));
+				})
+				.catch((e) => {
+					reject(new InsightError("FK U"));
 				});
 		});
 		return roomPromise;
@@ -126,33 +134,34 @@ export class AddRoomHelper {
 		});
 	}
 
-
-	private addRoomData(roomDocs: any, id: string,
-		idList: string[], dataset: Map<string, any>): Promise<any> {
+	private addRoomData(roomDocs: any, id: string, idList: string[], dataset: Map<string, any>): Promise<any> {
 		let parse5 = require("parse5");
-		return Promise.all(roomDocs).then((roomFile: any) => {
-			for (let eachEntry in roomFile) {
-				let roomHtml = parse5.parse(roomFile[eachEntry]);
-				this.getRoomArr(roomHtml).then(() => {
-					Log.trace("room arr initialized");
-				});
-			}
-			this.checkRoom();
-		}).catch((e) => {
-			Log.error(e);
-		}).then(() => {
-			let json = JSON.stringify(this.roomData);
-			this.validateJson(id, json);
-			idList.push(id);
-			dataset.set(id, this.roomData);
-		});
+		return Promise.all(roomDocs)
+			.then((roomFile: any) => {
+				for (let eachEntry in roomFile) {
+					let roomHtml = parse5.parse(roomFile[eachEntry]);
+					this.getRoomArr(roomHtml).then(() => {
+						Log.trace("room arr initialized");
+					});
+				}
+				this.checkRoom();
+			})
+			.catch((e) => {
+				Log.error(e);
+			})
+			.then(() => {
+				let json = JSON.stringify(this.roomData);
+				this.validateJson(id, json);
+				idList.push(id);
+				dataset.set(id, this.roomData);
+			});
 	}
 
 	private validateJson(id: string, json: string): Promise<any> {
 		let fs = require("fs-extra");
 		return new Promise((resolve, reject) => {
 			fs.writeFile("data/" + id + ".json", json, (err: any) => {
-				if(err) {
+				if (err) {
 					reject(err);
 				} else {
 					resolve(json);
@@ -178,7 +187,6 @@ export class AddRoomHelper {
 			}
 		}
 	}
-
 
 	// ==================== Starting here are all the method used to get building info ================
 	// This checks if the table is the desired one
@@ -215,17 +223,19 @@ export class AddRoomHelper {
 				promise.push(this.getBuildingInfoTD(building));
 			}
 		}
-		return Promise.all(promise).then(() => {
-			for (let completedB of this.rawBuildingInfoArray) {
-				completedB.building_sname = completedB.building_sname.trim();
-				completedB.building_address = completedB.building_address.trim();
-				if (completedB.lon !== 404 && completedB.lat !== 404) {
-					this.buildingInfoArray.push(completedB);
+		return Promise.all(promise)
+			.then(() => {
+				for (let completedB of this.rawBuildingInfoArray) {
+					completedB.building_sname = completedB.building_sname.trim();
+					completedB.building_address = completedB.building_address.trim();
+					if (completedB.lon !== 404 && completedB.lat !== 404) {
+						this.buildingInfoArray.push(completedB);
+					}
 				}
-			}
-		}).catch ((e) => {
-			console.log("fuck umm.. qingchong");
-		});
+			})
+			.catch((e) => {
+				console.log("fuck umm.. qingchong");
+			});
 	}
 
 	private setGeolocation(address: string, buildingInfo: any): Promise<any> {
@@ -261,7 +271,7 @@ export class AddRoomHelper {
 		});
 	}
 
-	private getBuildingInfoTD(building: any): Promise<any>{
+	private getBuildingInfoTD(building: any): Promise<any> {
 		let buildingInfos = building.childNodes.filter((cn: any) => cn.nodeName === "td");
 		let bShortName = "";
 		let bLongName = "";
@@ -279,20 +289,22 @@ export class AddRoomHelper {
 				bAddress = td.childNodes[0].value.trim();
 			}
 		}
-		return this.setGeolocation(bAddress, building).then(() => {
-			let bInfo = {
-				building_sname: bShortName,
-				building_lname: bLongName,
-				building_address: bAddress,
-				building_href: bHref,
-				building_lat: this.tempArr[0],
-				building_lon: this.tempArr[1],
-			};
-			this.tempArr = [];
-			this.rawBuildingInfoArray.push(bInfo);
-		}).catch ((e) => {
-			console.log("fuck");
-		});
+		return this.setGeolocation(bAddress, building)
+			.then(() => {
+				let bInfo = {
+					building_sname: bShortName,
+					building_lname: bLongName,
+					building_address: bAddress,
+					building_href: bHref,
+					building_lat: this.tempArr[0],
+					building_lon: this.tempArr[1],
+				};
+				this.tempArr = [];
+				this.rawBuildingInfoArray.push(bInfo);
+			})
+			.catch((e) => {
+				console.log("fuck");
+			});
 	}
 	// stub
 }

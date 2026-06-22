@@ -10,9 +10,9 @@ import {AddCourseHelper} from "./AddCourseHelper";
  *
  */
 export default class InsightFacade implements IInsightFacade {
-	protected idList: string[];											// track added datasets' id
-	private kindMap: Map<string, any>;									// used to track each datasets' kind via their id
-	private dataset: Map<string, any[]>;		                        // used to track added dataset
+	protected idList: string[]; // track added datasets' id
+	private kindMap: Map<string, any>; // used to track each datasets' kind via their id
+	private dataset: Map<string, any[]>; // used to track added dataset
 
 	constructor() {
 		// console.trace("InsightFacadeImpl::init()");
@@ -22,7 +22,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
-		return new Promise( (resolve, reject) => {
+		return new Promise((resolve, reject) => {
 			const addCourse = new AddCourseHelper();
 			const addRoom = new AddRoomHelper();
 			if (id === null || id.trim() === "" || id.includes("_") || id === undefined) {
@@ -35,21 +35,25 @@ export default class InsightFacade implements IInsightFacade {
 				return reject(new InsightError("no content"));
 			}
 			if (kind === "courses") {
-				addCourse.addCourse(id, content, this.idList, this.dataset)
-					.then( (ret: string[]) => {
+				addCourse.addCourse(id, content, this.idList, this.dataset).then(
+					(ret: string[]) => {
 						this.kindMap.set(id, kind);
 						return resolve(ret);
-					}, (ret: string[]) => {
+					},
+					(ret: string[]) => {
 						return reject(ret);
-					});
+					},
+				);
 			} else if (kind === "rooms") {
-				addRoom.addRoom(id, content, this.idList, this.dataset)
-					.then( (ret: string[]) => {
+				addRoom.addRoom(id, content, this.idList, this.dataset).then(
+					(ret: string[]) => {
 						this.kindMap.set(id, kind);
 						return resolve(ret);
-					}, (ret: string[]) => {
+					},
+					(ret: string[]) => {
 						return reject(ret);
-					});
+					},
+				);
 			} else {
 				return reject(new InsightError("invalid kind"));
 			}
@@ -58,7 +62,7 @@ export default class InsightFacade implements IInsightFacade {
 
 	public removeDataset(id: string): Promise<string> {
 		let fs = require("fs-extra");
-		return new Promise( (resolve, reject) => {
+		return new Promise((resolve, reject) => {
 			if (id === null || id === "" || id.includes("_") || id === undefined) {
 				return reject(new InsightError("invalid dataset id"));
 			}
@@ -70,7 +74,7 @@ export default class InsightFacade implements IInsightFacade {
 				return reject(new NotFoundError("id does not exist"));
 			}
 			fs.unlink("./data/" + id + ".json", (error: any) => {
-				if(error) {
+				if (error) {
 					return reject("unable to delete file");
 				} else {
 					return resolve(id);
@@ -86,7 +90,7 @@ export default class InsightFacade implements IInsightFacade {
 			let validQ = valid.validQuery(query);
 			if (validQ) {
 				try {
-					let currID = (query["OPTIONS"]["COLUMNS"][0].split("_"))[0];
+					let currID = query["OPTIONS"]["COLUMNS"][0].split("_")[0];
 					let parse = new QueryParseHelper(currID);
 					if (!this.idList.includes(currID)) {
 						const fs = require("fs");
@@ -108,10 +112,9 @@ export default class InsightFacade implements IInsightFacade {
 		});
 	}
 
-
 	public listDatasets(): Promise<InsightDataset[]> {
 		let ret: InsightDataset[] = [];
-		return new Promise<InsightDataset[]>( (resolve) => {
+		return new Promise<InsightDataset[]>((resolve) => {
 			for (let [key, val] of this.dataset.entries()) {
 				let data: InsightDataset = {
 					id: key,

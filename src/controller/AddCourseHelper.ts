@@ -2,7 +2,8 @@ import JSZip from "jszip";
 import {InsightError} from "./IInsightFacade";
 
 export class AddCourseHelper {
-	constructor() {// stub
+	constructor() {
+		// stub
 	}
 
 	// Use json file to store added dataset
@@ -14,43 +15,47 @@ export class AddCourseHelper {
 
 		return new Promise((resolve, reject) => {
 			// Load zip file and read jsons under courses dir
-			originalZip.loadAsync(content, {base64: true})
+			originalZip
+				.loadAsync(content, {base64: true})
 				.then((zip: any) => {
 					try {
 						zip.folder("courses").forEach((relativePath: string, file: any) => {
 							listOfPromises.push(file.async("text"));
 						});
 					} catch (e) {
-						reject(new InsightError(("No courses folder FOUND!")));
+						reject(new InsightError("No courses folder FOUND!"));
 					}
 					// All json's read, adding to dataset
-					Promise.all(listOfPromises).then((jsons: string[]) => {
-						this.parseFile(jsons, id, validCourses);
-						if (validCourses.length === 0) {
-							return reject(new InsightError("Invalid CourseFile data!"));
-						}
-						let courseJSON = JSON.stringify(validCourses);
-						return new Promise((res, rej) => {
-							try {
-								fs.writeFile("data/" + id + ".json", courseJSON);
-								res(courseJSON);
-							} catch (err: any) {
-								rej(err);
+					Promise.all(listOfPromises)
+						.then((jsons: string[]) => {
+							this.parseFile(jsons, id, validCourses);
+							if (validCourses.length === 0) {
+								return reject(new InsightError("Invalid CourseFile data!"));
 							}
+							let courseJSON = JSON.stringify(validCourses);
+							return new Promise((res, rej) => {
+								try {
+									fs.writeFile("data/" + id + ".json", courseJSON);
+									res(courseJSON);
+								} catch (err: any) {
+									rej(err);
+								}
+							});
+						})
+						.then(() => {
+							idList.push(id);
+							dataset.set(id, validCourses);
+							resolve(idList);
+						})
+						.catch((err: any) => {
+							reject("Adding dataset unsuccessful!");
 						});
-					}).then(() => {
-						idList.push(id);
-						dataset.set(id, validCourses);
-						resolve(idList);
-					}).catch((err: any) => {
-						reject("Adding dataset unsuccessful!");
-					});
-				}).catch(() => {
+				})
+				.catch(() => {
 					reject(new InsightError("Read zip unsuccessful"));
 				});
 		});
 	}
-
 
 	// Following three methods are helpers to addCourse method
 	public parseFile(jsonFiles: string[], DSId: string, validCourses: any) {
@@ -82,7 +87,7 @@ export class AddCourseHelper {
 			let audit = detail.result[index].Audit;
 			let uuid = detail.result[index].id;
 			let section = detail.result[index].Section;
-			let year = (section.toLowerCase() === "overall") ? "1900" : detail.result[index].Year;
+			let year = section.toLowerCase() === "overall" ? "1900" : detail.result[index].Year;
 			let validSec: {[key: string]: string | number} = {
 				[DSId + "_dept"]: dept,
 				[DSId + "_id"]: ID,
@@ -100,16 +105,17 @@ export class AddCourseHelper {
 	}
 
 	public notValidSec(detail: any, i: string): boolean {
-		return ((!Object.prototype.hasOwnProperty.call(detail.result[i], "Subject")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Course")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Avg")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Professor")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Title")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Pass")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Fail")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Audit")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "id")) ||
-			(!Object.prototype.hasOwnProperty.call(detail.result[i], "Year"))
+		return (
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Subject") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Course") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Avg") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Professor") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Title") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Pass") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Fail") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Audit") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "id") ||
+			!Object.prototype.hasOwnProperty.call(detail.result[i], "Year")
 		);
 	}
 }

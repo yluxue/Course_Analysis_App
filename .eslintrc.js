@@ -34,19 +34,6 @@ module.exports = {
 	"ignorePatterns": ["frontend/**/*"],
 	"rules": {
 		"@typescript-eslint/array-type": ["error", {"default": "array-simple"}],
-		"@typescript-eslint/ban-types": [
-			"error",
-			{
-				"types": {
-					"Object": "Avoid using the `Object` type. Did you mean `object`?",
-					"Function": "Avoid using the `Function` type. Prefer a specific function type, like `() => void`.",
-					"Boolean": "Avoid using the `Boolean` type. Did you mean `boolean`?",
-					"Number": "Avoid using the `Number` type. Did you mean `number`?",
-					"String": "Avoid using the `String` type. Did you mean `string`?",
-					"Symbol": "Avoid using the `Symbol` type. Did you mean `symbol`?",
-				}
-			}
-		],
 		"@typescript-eslint/explicit-member-accessibility": ["error", {"overrides": {"constructors": "off"}}],
 		"@typescript-eslint/explicit-module-boundary-types": "off",
 		"@typescript-eslint/consistent-type-assertions": "error",
@@ -57,6 +44,7 @@ module.exports = {
 		],
 		"@typescript-eslint/no-explicit-any": "off",
 		"@typescript-eslint/no-inferrable-types": "off",
+		"@typescript-eslint/no-require-imports": "off",
 		"@typescript-eslint/no-shadow": "error",
 		"@typescript-eslint/no-var-requires": "off",
 		"@typescript-eslint/no-unused-vars": "off",
@@ -64,7 +52,6 @@ module.exports = {
 		"@typescript-eslint/prefer-function-type": "error",
 		"@typescript-eslint/consistent-type-definitions": "error",
 		"@typescript-eslint/triple-slash-reference": "error",
-		"@typescript-eslint/type-annotation-spacing": "error",
 		"@typescript-eslint/unified-signatures": "error",
 		"arrow-parens": ["error", "always"],
 		"brace-style": ["error", "1tbs"],

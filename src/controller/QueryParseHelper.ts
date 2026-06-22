@@ -5,8 +5,21 @@ export class QueryParseHelper {
 	public ID: string = "";
 	private sectionData: any[] = [];
 	public FILTER: any[] = [];
-	public sField: string[] = ["dept", "id", "instructor", "title", "uuid", "fullname", "shortname", "number", "name",
-		"address", "type", "furniture", "href"];
+	public sField: string[] = [
+		"dept",
+		"id",
+		"instructor",
+		"title",
+		"uuid",
+		"fullname",
+		"shortname",
+		"number",
+		"name",
+		"address",
+		"type",
+		"furniture",
+		"href",
+	];
 
 	constructor(id: string) {
 		this.ID = id;
@@ -23,12 +36,12 @@ export class QueryParseHelper {
 				ret = this.transform(query["TRANSFORMATIONS"], ret);
 			}
 			ret = this.optionHelper(query["OPTIONS"], ret);
-			if(ret.length > 5000) {
+			if (ret.length > 5000) {
 				throw new InsightError("4000+");
 			} else {
 				return ret;
 			}
-		}catch (e) {
+		} catch (e) {
 			throw new InsightError("unable to perform query");
 		}
 	}
@@ -108,7 +121,7 @@ export class QueryParseHelper {
 				continue;
 			}
 			for (let curr in where) {
-				if(this.clarifyComparator(eachEntry, where[curr])) {
+				if (this.clarifyComparator(eachEntry, where[curr])) {
 					retData.push(eachEntry);
 				}
 			}
@@ -120,9 +133,9 @@ export class QueryParseHelper {
 		if (Object.keys(whereVal).length === 0) {
 			return true;
 		}
-		let thisWhere = Object.keys(whereVal)[0];		// this gives keys in where
-		let compVal = Object.values(whereVal)[0] as any;	// this gives vals in where
-		let field = Object.keys(compVal)[0];	// this gives keys in objects
+		let thisWhere = Object.keys(whereVal)[0]; // this gives keys in where
+		let compVal = Object.values(whereVal)[0] as any; // this gives vals in where
+		let field = Object.keys(compVal)[0]; // this gives keys in objects
 		let value = Object.values(compVal)[0] as any;
 		if (thisWhere === "IS") {
 			let keyType = field.split("_")[1];
@@ -155,7 +168,7 @@ export class QueryParseHelper {
 			if (!value || value === null || Object.keys(compVal).length !== 1) {
 				throw new InsightError("# of items is incorrect");
 			}
-			return !(this.clarifyComparator(entry, compVal));
+			return !this.clarifyComparator(entry, compVal);
 		}
 		return false;
 	}
@@ -212,7 +225,7 @@ export class QueryParseHelper {
 			combination = "";
 		}
 		let combinations = Object.values(comboList);
-		let ret: any [] = [];
+		let ret: any[] = [];
 		for (let eachEntry of combinations) {
 			let thisGroup = eachEntry as any;
 			ret.push(this.applyHelper(applyArr, thisGroup));
@@ -227,7 +240,7 @@ export class QueryParseHelper {
 			let ruleName = Object.keys(eachEntry)[0];
 			let ebnfName = Object.keys(eachEntry[ruleName])[0];
 			let targetColumn = eachEntry[ruleName][ebnfName];
-			switch(ebnfName) {
+			switch (ebnfName) {
 				case "MAX":
 					returnVal = this.maxHelper(group, targetColumn);
 					break;

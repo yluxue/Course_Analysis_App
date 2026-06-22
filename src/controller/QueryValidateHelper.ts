@@ -1,16 +1,28 @@
 import {ApplyValidity} from "./ApplyValidity";
 
-
 export class QueryValidateHelper {
 	public mComparator: string[] = ["LT", "GT", "EQ", "IS"];
 	public logicComparator: string[] = ["AND", "OR"];
 	public mField: string[] = ["avg", "pass", "fail", "audit", "year", "lat", "lon", "seats"];
-	public sField: string[] = ["dept", "id", "instructor", "title", "uuid", "fullname", "shortname", "number", "name",
-		"address", "type", "furniture", "href"];
+	public sField: string[] = [
+		"dept",
+		"id",
+		"instructor",
+		"title",
+		"uuid",
+		"fullname",
+		"shortname",
+		"number",
+		"name",
+		"address",
+		"type",
+		"furniture",
+		"href",
+	];
 
-	public columnKeys: string[] = [];	// contains all column keys
+	public columnKeys: string[] = []; // contains all column keys
 	public orderKeys: string[] = [];
-	public transKeys: string[] = [];	// contains all trans keys
+	public transKeys: string[] = []; // contains all trans keys
 	public applyKeys: string[] = [];
 	public applyChecker = new ApplyValidity();
 	private transformOn: boolean = false;
@@ -87,7 +99,7 @@ export class QueryValidateHelper {
 		}
 		if (!fields.includes("OPTIONS")) {
 			console.log("Missing OPTIONS");
-			return false ;
+			return false;
 		}
 		return true;
 	}
@@ -125,15 +137,15 @@ export class QueryValidateHelper {
 	}
 
 	// recursive fn to check the validity of WHERE content (recursive as complex query exist)
-	private whereContentValidator(wContent: any): boolean{
+	private whereContentValidator(wContent: any): boolean {
 		for (let element in wContent) {
 			// evaluate the case where the comparator are logicComparator
 			if (this.logicComparator.includes(element)) {
-				if (typeof (wContent[element]) !== "object" || !wContent[element] || wContent[element] === null) {
+				if (typeof wContent[element] !== "object" || !wContent[element] || wContent[element] === null) {
 					console.log("content of " + element + " is not an object or is undefined/empty");
 					return false;
 				}
-				if (!(Array.isArray(wContent[element]))) {
+				if (!Array.isArray(wContent[element])) {
 					console.log("AND/OR should be an array but isn't");
 					return false;
 				}
@@ -184,7 +196,7 @@ export class QueryValidateHelper {
 		if (sk.length !== 2) {
 			return false;
 		}
-		if (!(this.sField.includes(sk[1]))) {
+		if (!this.sField.includes(sk[1])) {
 			// console.log("incorrect sKey! (incorrect sField)");
 			return false;
 		}
@@ -196,7 +208,7 @@ export class QueryValidateHelper {
 		if (mk.length !== 2) {
 			return false;
 		}
-		if (!(this.mField.includes(mk[1]))) {
+		if (!this.mField.includes(mk[1])) {
 			// console.log("incorrect mKey! (incorrect mField)");
 			return false;
 		}
